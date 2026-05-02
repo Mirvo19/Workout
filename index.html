@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LOGIT</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/@motionone/dom/dist/motion-one.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div id="app" class="view-active">
+    <div id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">LOGIT</div>
+        <button id="close-sidebar" class="btn-icon">×</button>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-link" data-view="dashboard">Dashboard</button>
+        <button class="nav-link" data-view="history">History</button>
+        <button class="nav-link" data-view="custom">Custom</button>
+        <button class="nav-link" data-view="settings">Settings</button>
+      </nav>
+    </div>
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <header class="topbar">
+      <button id="open-sidebar" class="btn-icon mobile-only">☰</button>
+      <div class="logo">LOGIT</div>
+      <div id="streak" class="streak">● 0 day streak</div>
+    </header>
+
+    <main id="view-container">
+      <section id="view-dashboard" class="view view-active">
+        <div class="week-label" id="week-label"></div>
+        <div class="day-row" id="day-row"></div>
+        <div class="summary" id="week-summary"></div>
+      </section>
+
+      <section id="view-logger" class="view">
+        <div class="logger-header">
+          <button id="logger-back" class="btn-icon">←</button>
+          <div>
+            <div id="logger-title" class="logger-title"></div>
+            <div id="logger-subtitle" class="logger-subtitle"></div>
+          </div>
+        </div>
+        <div id="logger-banner" class="banner hidden"></div>
+        <div id="logger-extra" class="logger-extra"></div>
+        <div id="exercise-list" class="exercise-list"></div>
+        <div id="logger-actions" class="logger-actions"></div>
+      </section>
+
+      <section id="view-history" class="view">
+        <div class="history-header">
+          <button id="month-prev" class="btn-icon">←</button>
+          <div id="month-label" class="month-label"></div>
+          <button id="month-next" class="btn-icon">→</button>
+        </div>
+        <div class="month-stats" id="month-stats"></div>
+        <div class="calendar" id="calendar"></div>
+      </section>
+
+      <section id="view-custom" class="view">
+        <div class="section">
+          <div class="section-header">
+            <div class="section-title">My Custom Days</div>
+            <button id="new-workout" class="btn-primary">New workout</button>
+          </div>
+          <div id="custom-list" class="custom-list"></div>
+        </div>
+        <div class="section">
+          <div class="section-title">Equipment</div>
+          <div id="equipment-list" class="equipment-list"></div>
+        </div>
+      </section>
+
+      <section id="view-settings" class="view">
+        <div class="section">
+          <div class="section-title">Active Program</div>
+          <div class="toggle-group" id="program-toggle"></div>
+        </div>
+        <div class="section">
+          <div class="section-title">Weekly Schedule</div>
+          <div id="schedule-editor" class="schedule-editor"></div>
+          <div class="lock-row">
+            <span>Saturday lock</span>
+            <button id="toggle-sat-lock" class="btn-secondary">🔒 Locked</button>
+          </div>
+        </div>
+        <div class="section">
+          <div class="section-title">Preferences</div>
+          <div class="toggle-row">
+            <span>Dark mode</span>
+            <button id="dark-toggle" class="btn-secondary">On</button>
+          </div>
+        </div>
+        <div class="section">
+          <div class="section-title">Data</div>
+          <div class="data-actions">
+            <button id="export-logs" class="btn-secondary">Export logs</button>
+            <label class="btn-secondary file-btn">
+              Import logs
+              <input id="import-logs" type="file" accept="application/json" />
+            </label>
+            <button id="clear-data" class="btn-danger">Clear all data</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" id="bottom-nav">
+      <button class="nav-item active" data-view="dashboard">Dashboard</button>
+      <button class="nav-item" data-view="history">History</button>
+      <button class="nav-item" data-view="custom">Custom</button>
+      <button class="nav-item" data-view="settings">Settings</button>
+    </nav>
+  </div>
+
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal" id="modal"></div>
+  </div>
+
+  <div id="welcome" class="welcome hidden">
+    <div class="welcome-card">
+      <div class="welcome-title">LOGIT</div>
+      <div class="welcome-subtitle">your training log</div>
+      <div class="welcome-actions">
+        <button id="welcome-gym" class="btn-primary">I train at the gym</button>
+        <button id="welcome-home" class="btn-secondary">Home only</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+</body>
+</html>
