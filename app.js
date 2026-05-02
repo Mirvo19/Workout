@@ -282,7 +282,6 @@ const ensureDefaults = async () => {
     await setSetting("activeProgram", "gym");
     await setSetting("equipment", defaultEquipment);
     await setSetting("schedule", defaultSchedule);
-    await setSetting("saturdayLocked", true);
     await setSetting("darkMode", true);
     await setSetting("streak", { current: 0, longest: 0, lastDate: null });
   }
@@ -293,7 +292,6 @@ const loadState = async () => {
     activeProgram: await getSetting("activeProgram"),
     equipment: await getSetting("equipment"),
     schedule: await getSetting("schedule"),
-    saturdayLocked: await getSetting("saturdayLocked"),
     darkMode: await getSetting("darkMode"),
     streak: await getSetting("streak")
   };
@@ -351,8 +349,12 @@ const closeModal = () => {
 };
 
 const muscleClass = (muscle) => {
-  const key = muscle.toLowerCase().replace(/\s+/g, "-");
-  return `muscle-${key}`;
+  const key = muscle
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return `muscle-${key || "custom"}`;
 };
 
 const equipmentRequired = (name) => {
@@ -617,8 +619,9 @@ const renderLogger = () => {
       <div class="section-title">Add exercise</div>
       <input class="notes" id="ex-name" placeholder="Exercise name" />
       <select class="notes" id="ex-muscle">
-        ${["Chest","Back","Legs","Shoulder","Tricep","Bicep","Quad","Glute","Hamstring","Calves","Rear delt","Both"].map((m) => `<option>${m}</option>`).join("")}
+        ${["Chest","Back","Legs","Shoulder","Tricep","Bicep","Quad","Glute","Hamstring","Calves","Rear delt","Core/Abs","Both","Custom"].map((m) => `<option>${m}</option>`).join("")}
       </select>
+      <input class="notes hidden" id="ex-muscle-custom" placeholder="Custom muscle group" />
       <input class="notes" id="ex-sets" type="number" min="1" max="6" placeholder="Sets" />
       <input class="notes" id="ex-reps" placeholder="Rep range" />
       <input class="notes" id="ex-suggested" placeholder="Suggested weight (optional)" />
@@ -627,13 +630,25 @@ const renderLogger = () => {
         <button class="btn-secondary" id="ex-cancel">Cancel</button>
       </div>
     `);
+    const muscleSelect = q("#ex-muscle");
+    const customInput = q("#ex-muscle-custom");
+    const syncCustom = () => {
+      const isCustom = muscleSelect.value === "Custom";
+      customInput.classList.toggle("hidden", !isCustom);
+      if (!isCustom) customInput.value = "";
+    };
+    muscleSelect.addEventListener("change", syncCustom);
+    syncCustom();
     q("#ex-cancel").addEventListener("click", closeModal);
     q("#ex-save").addEventListener("click", () => {
       const name = q("#ex-name").value.trim();
       if (!name) return;
+      const muscleValue = muscleSelect.value === "Custom"
+        ? customInput.value.trim() || "Custom"
+        : muscleSelect.value;
       data.push({
         name,
-        muscle: q("#ex-muscle").value,
+        muscle: muscleValue,
         targetSets: Number(q("#ex-sets").value || 3),
         targetReps: q("#ex-reps").value.trim() || "8-12",
         suggested: q("#ex-suggested").value.trim(),
@@ -1057,10 +1072,9 @@ const renderSettings = () => {
   dayNames.forEach((d, idx) => {
     const row = document.createElement("div");
     row.className = "equipment-row";
-    const locked = d === "sat" && state.settings.saturdayLocked;
     row.innerHTML = `
-      <span>${dayLabels[idx]} ${d === "sat" ? "🔒" : ""}</span>
-      <select class="notes" data-day="${d}" ${locked ? "disabled" : ""}>
+      <span>${dayLabels[idx]}</span>
+      <select class="notes" data-day="${d}">
         ${options.map((o) => `<option value="${o.value}" ${state.schedule[d] === o.value ? "selected" : ""}>${o.label}</option>`).join("")}
       </select>
     `;
@@ -1072,14 +1086,6 @@ const renderSettings = () => {
     await setSetting("schedule", state.schedule);
     renderDashboard();
   }));
-
-  const lockBtn = q("#toggle-sat-lock");
-  lockBtn.textContent = state.settings.saturdayLocked ? "🔒 Locked" : "Unlock";
-  lockBtn.addEventListener("click", async () => {
-    state.settings.saturdayLocked = !state.settings.saturdayLocked;
-    await setSetting("saturdayLocked", state.settings.saturdayLocked);
-    renderSettings();
-  });
 
   const darkBtn = q("#dark-toggle");
   darkBtn.textContent = state.settings.darkMode ? "On" : "Off";
@@ -1179,7 +1185,6 @@ const firstLaunch = async () => {
     await setSetting("activeProgram", value);
     await setSetting("equipment", defaultEquipment);
     await setSetting("schedule", defaultSchedule);
-    await setSetting("saturdayLocked", true);
     await setSetting("darkMode", true);
     await setSetting("streak", { current: 0, longest: 0, lastDate: null });
     welcome.classList.add("hidden");
